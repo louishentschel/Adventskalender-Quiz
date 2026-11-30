@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Adventskalender Spezial-Prüfung 🎄🏂</title>
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & WINTER/ALPIN THEME
+           ========================================================================== */
+        :root {
+            --bg-night: #08121e;
+            --bg-alpine: #0f2439;
+            --bg-pine: #112d28;
+            --card-bg: rgba(18, 36, 56, 0.88);
+            --card-border: rgba(255, 255, 255, 0.14);
+            --text-snow: #f8fafc;
+            --text-muted: #cbd5e1;
+            --gold: #f59e0b;
+            --gold-light: #fde68a;
+            --gold-dark: #b45309;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.16);
+            --error: #f43f5e;
+            --error-bg: rgba(244, 63, 94, 0.16);
+            --accent-ice: #38bdf8;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --shadow-card: 0 20px 45px -10px rgba(0, 0, 0, 0.65);
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE STYLES
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            min-height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(155deg, var(--bg-night) 0%, var(--bg-alpine) 55%, var(--bg-pine) 100%);
+            color: var(--text-snow);
+            line-height: 1.5;
+        }
+
+        /* ==========================================================================
+           3. BACKGROUND SNOWFLAKES & CONFETTI CANVAS
+           ========================================================================== */
+        #snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.65);
+            user-select: none;
+            animation-name: fall, sway;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-20px); }
+            100% { transform: translateY(105vh); }
+        }
+
+        @keyframes sway {
+            0%, 100% { margin-left: 0px; }
+            50% { margin-left: 25px; }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* ==========================================================================
+           4. LAYOUT & PROGRESS BAR
+           ========================================================================== */
+        .app-wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 18px 16px 48px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-header {
+            background: rgba(8, 18, 30, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.02em;
+        }
+
+        .progress-steps span.active {
+            color: var(--gold-light);
+        }
+
+        .progress-steps span.done {
+            color: var(--success);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            border-radius: 999px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ==========================================================================
+           5. GLASS CARDS & TYPOGRAPHY
+           ========================================================================== */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            box-shadow: var(--shadow-card);
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.38);
+            color: var(--gold-light);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            line-height: 1.22;
+            margin-bottom: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--gold-light);
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .intro-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--gold);
+            padding: 14px 16px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 22px;
+        }
+
+        .intro-box strong {
+            color: var(--text-snow);
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-snow);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* ==========================================================================
+           6. BUTTONS & INTERACTIVE OPTIONS
+           ========================================================================== */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-md);
+            padding: 15px 16px;
+            color: var(--text-snow);
+            font-size: 0.96rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.2s ease;
+            min-height: 54px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .option-letter {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--gold-light);
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            color: #042f2e;
+        }
+
+        .option-btn.wrong {
+            background: var(--error-bg);
+            border-color: var(--error);
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--error);
+            color: #fff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* True / False Grid */
+        .tf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .tf-btn {
+            justify-content: center;
+            align-items: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 18px 12px;
+        }
+
+        /* Feedback Box */
+        .feedback-box {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.93rem;
+            line-height: 1.45;
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.is-correct {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #d1fae5;
+        }
+
+        .feedback-box.is-wrong {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #ffe4e6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Primary & Secondary Action Buttons */
+        .btn-primary {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%);
+            color: #08121e;
+            font-size: 1.02rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.45);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -4px rgba(245, 158, 11, 0.55);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            margin-top: 12px;
+            padding: 14px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-snow);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.13);
+        }
+
+        /* ==========================================================================
+           7. PART 3: SLIDER & CONTRACT CHECKBOXES
+           ========================================================================== */
+        .slider-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 18px 16px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .slider-value-display {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            margin: 6px 0 12px;
+        }
+
+        .slider-value-display span {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 3px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .checkbox-item.checked {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: var(--gold);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--gold);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .checkbox-item span {
+            font-size: 0.93rem;
+            color: var(--text-snow);
+        }
+
+        .custom-clause-input {
+            width: 100%;
+            background: rgba(8, 18, 30, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            color: var(--text-snow);
+            font-size: 0.94rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .custom-clause-input:focus {
+            border-color: var(--gold);
+        }
+
+        .validation-msg {
+            color: #fda4af;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        /* ==========================================================================
+           8. CERTIFICATE (URKUNDE) STYLING
+           ========================================================================== */
+        .certificate-paper {
+            background: linear-gradient(145deg, #fffdf7 0%, #f8f1e0 100%);
+            color: #1e293b;
+            border-radius: 16px;
+            padding: 26px 20px;
+            border: 3px solid #d97706;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 4px #fef3c7, inset 0 0 0 6px #b45309;
+            position: relative;
+            text-align: center;
+        }
+
+        .cert-emblem {
+            font-size: 2.5rem;
+            margin-bottom: 6px;
+        }
+
+        .cert-header {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #b45309;
+            margin-bottom: 4px;
+        }
+
+        .cert-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.42rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid rgba(180, 83, 9, 0.3);
+        }
+
+        .cert-recipient-label {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-bottom: 2px;
+        }
+
+        .cert-recipient {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #0f2439;
+            margin-bottom: 12px;
+        }
+
+        .cert-status-pill {
+            display: inline-block;
+            background: #065f46;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .cert-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .cert-stat-box {
+            background: rgba(180, 83, 9, 0.08);
+            border: 1px solid rgba(180, 83, 9, 0.25);
+            border-radius: 10px;
+            padding: 10px 8px;
+        }
+
+        .cert-stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .cert-stat-val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+
+        .cert-clauses {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px dashed #b45309;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .cert-clauses-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #92400e;
+            margin-bottom: 6px;
+            letter-spacing: 0.03em;
+        }
+
+        .cert-clauses ul {
+            list-style: none;
+            font-size: 0.86rem;
+            color: #1e293b;
+        }
+
+        .cert-clauses li {
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 5px;
+        }
+
+        .cert-clauses li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #059669;
+            font-weight: 800;
+        }
+
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-top: 12px;
+            border-top: 1px solid rgba(180, 83, 9, 0.25);
+            font-size: 0.78rem;
+            color: #475569;
+            text-align: left;
+        }
+
+        .cert-signature {
+            text-align: right;
+        }
+
+        .cert-sig-line {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 1rem;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           9. PRINT STYLESHEET (CLEAN A4 CERTIFICATE PRINT / PDF)
+           ========================================================================== */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            #snow-container,
+            #confetti-canvas,
+            .progress-header,
+            .no-print {
+                display: none !important;
+            }
+            .app-wrapper {
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+            .certificate-paper {
+                box-shadow: none !important;
+                border: 4px solid #b45309 !important;
+                padding: 40px 35px !important;
+                margin: 20px auto !important;
+                max-width: 680px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Snowflakes Background -->
+    <div id="snow-container" aria-hidden="true"></div>
+
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Main Container -->
+    <main class="app-wrapper">
+        <!-- Progress Header -->
+        <header class="progress-header" id="progress-header">
+            <div class="progress-steps">
+                <span id="step-label-0" class="active">Start</span>
+                <span id="step-label-1">1. Pisten-Check</span>
+                <span id="step-label-2">2. Akte Protektor</span>
+                <span id="step-label-3">3. Lizenz</span>
+                <span id="step-label-4">Urkunde</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </header>
+
+        <!-- Dynamic View Container -->
+        <section id="app-content"></section>
+    </main>
+
+    <script>
+        /* ==========================================================================
+           1. QUIZ DATA & CONTENT CONFIGURATION
+           ========================================================================== */
+        const QUIZ_DATA = {
+            part1: [
+                {
+                    question: "Was passiert technisch gesehen bei einem modernen Softshell-Rückenprotektor im Moment eines Aufpralls?",
+                    options: [
+                        "Die Luftkammern platzen kontrolliert und federn den Stoß ab.",
+                        "Die Moleküle verhaken sich blitzschnell und das Material wird für den Bruchteil einer Sekunde steinhart.",
+                        "Er leitet die Aufprallenergie als Wärme an die Jacke ab."
+                    ],
+                    correctIndex: 1,
+                    explanation: "Genau! Im Normalzustand bleibt er flexibel und bequem, aber bei schlagartiger Belastung verhaken sich die Moleküle sofort und verteilen die Energie."
+                },
+                {
+                    question: "Stell dir vor, wir fahren im Februar durch tiefsten Japan-Powder. Was ist dort die goldene Regel, falls man doch mal stürzt?",
+                    options: [
+                        "Sofort abschnallen und versuchen zu stehen.",
+                        "Möglichst flach auf dem Rücken liegen bleiben und warten, bis der Schnee sich setzt.",
+                        "Niemals kopfüber im tiefen Schnee stecken bleiben (Tree-Well-Gefahr) und immer im Sichtkontakt zum Buddy fahren."
+                    ],
+                    correctIndex: 2,
+                    explanation: "Richtig! Safety first im Powder – besonders wenn es im Februar nach Japan geht!"
+                },
+                {
+                    question: "Wie viel Prozent der Snowboard-Verletzungen betreffen laut Statistik die Wirbelsäule – und warum lohnt sich ein Protektor trotzdem?",
+                    options: [
+                        "Etwa 30 %, weil man ständig auf den Rücken fällt.",
+                        "Nur ca. 2–5 %, aber wenn es passiert (Eisplatten, Rails, Kollisionen), sind die Folgen gravierend.",
+                        "Über 50 %, direkt nach dem Handgelenk."
+                    ],
+                    correctIndex: 1,
+                    explanation: "Volltreffer! Selten, aber entscheidend – und außerdem hält der Protektor den Rücken auf dem Sessellift schön warm."
+                }
+            ],
+            part2: [
+                {
+                    statement: "„Ich habe diesen Protektor eigentlich nur gewonnen, weil ich beim Gewinnspiel reines Glück hatte.“",
+                    isTrue: true,
+                    explanation: "Wahr! Manchmal meint es das Schicksal eben gut – besonders, wenn das Geschenk am Ende perfekt für dich passt."
+                },
+                {
+                    statement: "„Der Protektor hat mir nicht gepasst, weil meine Schultern durch das ganze Klettern und Paddeln einfach zu breit geworden sind.“",
+                    isTrue: false,
+                    explanation: "Falsch! Mit 1,84 m war er mir schlichtweg zu kurz – für dich hat er dafür die ideale Passform!"
+                },
+                {
+                    statement: "„Hätte er mir gepasst, hättest du heute nur eine leere Klopapierrolle im Adventskalender gehabt.“",
+                    isTrue: false,
+                    explanation: "Falsch! Natürlich hättest du auch so ein richtiges Türchen bekommen – aber so gibt es jetzt doppelte Sicherheit auf der Piste!"
+                }
+            ],
+            clauses: [
+                "1x Kaiserschmarrn auf der Hütte ausgeben 🥞",
+                "1x im tiefen Powder auf Louis warten ❄️",
+                "Mindestens 3x pro Skitag sagen, wie bequem der Protektor ist 😎",
+                "Foto-Stopp für ein gemeinsames Gipfel-Selfie 📸"
+            ]
+        };
+
+        /* ==========================================================================
+           2. APPLICATION STATE
+           ========================================================================== */
+        const state = {
+            screen: "intro", // intro | part1 | part2 | part3 | certificate
+            questionIndex: 0,
+            score: 0,
+            maxScore: QUIZ_DATA.part1.length + QUIZ_DATA.part2.length,
+            answered: false,
+            styleFactor: 10,
+            selectedClauses: [0, 1], // Default pre-selected 2 fun clauses
+            customClause: ""
+        };
+
+        const contentEl = document.getElementById("app-content");
+        const progressFillEl = document.getElementById("progress-fill");
+
+        /* ==========================================================================
+           3. BACKGROUND SNOWFLAKES GENERATOR
+           ========================================================================== */
+        function initSnowflakes() {
+            const container = document.getElementById("snow-container");
+            const flakes = ["❄", "❅", "❆", "•"];
+            const count = 26;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement("div");
+                flake.className = "snowflake";
+                flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+                flake.style.left = Math.random() * 100 + "vw";
+                flake.style.fontSize = (Math.random() * 12 + 10) + "px";
+                flake.style.opacity = (Math.random() * 0.5 + 0.25).toFixed(2);
+                const fallDuration = (Math.random() * 8 + 8).toFixed(1) + "s";
+                const swayDuration = (Math.random() * 3 + 3).toFixed(1) + "s";
+                const delay = (Math.random() * 8).toFixed(1) + "s";
+                flake.style.animationDuration = `${fallDuration}, ${swayDuration}`;
+                flake.style.animationDelay = `${delay}, 0s`;
+                container.appendChild(flake);
+            }
+        }
+
+        /* ==========================================================================
+           4. PROGRESS BAR UPDATER
+           ========================================================================== */
+        function updateProgress() {
+            let percent = 0;
+            let activeStep = 0;
+
+            if (state.screen === "intro") {
+                percent = 8;
+                activeStep = 0;
+            } else if (state.screen === "part1") {
+                percent = 20 + (state.questionIndex / QUIZ_DATA.part1.length) * 25;
+                activeStep = 1;
+            } else if (state.screen === "part2") {
+                percent = 48 + (state.questionIndex / QUIZ_DATA.part2.length) * 25;
+                activeStep = 2;
+            } else if (state.screen === "part3") {
+                percent = 80;
+                activeStep = 3;
+            } else if (state.screen === "certificate") {
+                percent = 100;
+                activeStep = 4;
+            }
+
+            progressFillEl.style.width = `${percent}%`;
+
+            for (let i = 0; i <= 4; i++) {
+                const lbl = document.getElementById(`step-label-${i}`);
+                lbl.classList.remove("active", "done");
+                if (i < activeStep) lbl.classList.add("done");
+                if (i === activeStep) lbl.classList.add("active");
+            }
+        }
+
+        /* ==========================================================================
+           5. SCREEN RENDERERS
+           ========================================================================== */
+        function render() {
+            updateProgress();
+
+            switch (state.screen) {
+                case "intro":
+                    renderIntro();
+                    break;
+                case "part1":
+                    renderPart1();
+                    break;
+                case "part2":
+                    renderPart2();
+                    break;
+                case "part3":
+                    renderPart3();
+                    break;
+                case "certificate":
+                    renderCertificate();
+                    break;
+            }
+        }
+
+        /* --- INTRO SCREEN --- */
+        function renderIntro() {
+            contentEl.innerHTML = `
+                <div class="card">
+                    <div class="badge">✨ Türchen Spezial • Für Klara</div>
+                    <h1>Adventskalender Spezial-Prüfung 🎄🏂</h1>
+                    <p class="subtitle">Offizielle Freischaltung für Türchen-Inhalt #1</p>
+                    <div class="intro-box">
+                        Bevor du deine neue Snowboard-Ausrüstung offiziell auf der Piste und im Tiefschnee in Betrieb nehmen darfst, musst du in einer kurzen <strong>3-teiligen Prüfung (ca. 4–5 Min.)</strong> deine Pistentauglichkeit beweisen.
+                        <br><br>
+                        Am Ende wartet deine persönliche <strong>Schutz-Lizenz</strong>!
+                    </div>
+                    <button class="btn-primary" onclick="startQuiz()">
+                        Prüfung jetzt starten 🚀
+                    </button>
+                </div>
+            `;
+        }
+
+        /* --- PART 1: MULTIPLE CHOICE --- */
+        function renderPart1() {
+            const q = QUIZ_DATA.part1[state.questionIndex];
+            const letters = ["A", "B", "C"];
+
+            const optionsHtml = q.options.map((opt, idx) => `
+                <button class="option-btn" id="opt-${idx}" onclick="handlePart1Answer(${idx})">
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join("");
+
+            contentEl.innerHTML = `
+                <div class="card">
+                    <div class="question-meta">
+                        <span class="badge" style="margin-bottom:0;">Teil 1 • Pisten- & Schnee-Mythen</span>
+                        <span>Frage ${state.questionIndex + 1} von ${QUIZ_DATA.part1.length}</span>
+                    </div>
+                    <h2 class="question-text" style="margin-top:14px;">${q.question}</h2>
+                    <div class="options-list">
+                        ${optionsHtml}
+                    </div>
+                    <div class="feedback-box" id="feedback-box"></div>
+                    <button class="btn-primary" id="next-btn" style="display:none;" onclick="nextPart1()">
+                        ${state.questionIndex < QUIZ_DATA.part1.length - 1 ? "Nächste Frage →" : "Weiter zu Teil 2 →"}
+                    </button>
+                </div>
+            `;
+        }
+
+        function handlePart1Answer(selectedIdx) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = QUIZ_DATA.part1[state.questionIndex];
+            const isCorrect = selectedIdx === q.correctIndex;
+
+            if (isCorrect) {
+                state.score++;
+            }
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.correctIndex) {
+                    btn.classList.add("correct");
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.add("wrong");
+                }
+            });
+
+            const fb = document.getElementById("feedback-box");
+            fb.className = `feedback-box show ${isCorrect ? "is-correct" : "is-wrong"}`;
+            fb.innerHTML = `<strong>${isCorrect ? "Richtig! 🎉" : "Knapp daneben! 💡"}</strong><br>${q.explanation}`;
+
+            document.getElementById("next-btn").style.display = "inline-flex";
+        }
+
+        function nextPart1() {
+            state.answered = false;
+            if (state.questionIndex < QUIZ_DATA.part1.length - 1) {
+                state.questionIndex++;
+            } else {
+                state.screen = "part2";
+                state.questionIndex = 0;
+            }
+            render();
+        }
+
+        /* --- PART 2: TRUE OR FALSE --- */
+        function renderPart2() {
+            const item = QUIZ_DATA.part2[state.questionIndex];
+
+            contentEl.innerHTML = `
+                <div class="card">
+                    <div class="question-meta">
+                        <span class="badge" style="margin-bottom:0;">Teil 2 • Die Akte Rückenprotektor</span>
+                        <span>Aussage ${state.questionIndex + 1} von ${QUIZ_DATA.part2.length}</span>
+                    </div>
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:12px;">Wahr oder Falsch? Was steckt wirklich hinter diesem Geschenk?</p>
+                    <h2 class="question-text" style="margin-top:8px;">${item.statement}</h2>
+                    <div class="tf-grid">
+                        <button class="option-btn tf-btn" id="tf-true" onclick="handlePart2Answer(true)">
+                            👍 Wahr
+                        </button>
+                        <button class="option-btn tf-btn" id="tf-false" onclick="handlePart2Answer(false)">
+                            👎 Falsch
+                        </button>
+                    </div>
+                    <div class="feedback-box" id="feedback-box"></div>
+                    <button class="btn-primary" id="next-btn" style="display:none;" onclick="nextPart2()">
+                        ${state.questionIndex < QUIZ_DATA.part2.length - 1 ? "Nächste Aussage →" : "Weiter zum Finale →"}
+                    </button>
+                </div>
+            `;
+        }
+
+        function handlePart2Answer(userChoice) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const item = QUIZ_DATA.part2[state.questionIndex];
+            const isCorrect = userChoice === item.isTrue;
+
+            if (isCorrect) {
+                state.score++;
+            }
+
+            const btnTrue = document.getElementById("tf-true");
+            const btnFalse = document.getElementById("tf-false");
+            btnTrue.disabled = true;
+            btnFalse.disabled = true;
+
+            if (item.isTrue) {
+                btnTrue.classList.add("correct");
+                if (!isCorrect) btnFalse.classList.add("wrong");
+            } else {
+                btnFalse.classList.add("correct");
+                if (!isCorrect) btnTrue.classList.add("wrong");
+            }
+
+            const fb = document.getElementById("feedback-box");
+            fb.className = `feedback-box show ${isCorrect ? "is-correct" : "is-wrong"}`;
+            fb.innerHTML = `<strong>${isCorrect ? "Erwischt! 🎯" : "Fast! 😉"}</strong><br>${item.explanation}`;
+
+            document.getElementById("next-btn").style.display = "inline-flex";
+        }
+
+        function nextPart2() {
+            state.answered = false;
+            if (state.questionIndex < QUIZ_DATA.part2.length - 1) {
+                state.questionIndex++;
+            } else {
+                state.screen = "part3";
+                state.questionIndex = 0;
+            }
+            render();
+        }
+
+        /* --- PART 3: FINAL LICENSE & CLAUSES --- */
+        function renderPart3() {
+            const checkboxesHtml = QUIZ_DATA.clauses.map((clause, idx) => {
+                const isChecked = state.selectedClauses.includes(idx);
+                return `
+                    <label class="checkbox-item ${isChecked ? "checked" : ""}" id="clause-label-${idx}">
+                        <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleClause(${idx}, this)">
+                        <span>${clause}</span>
+                    </label>
+                `;
+            }).join("");
+
+            contentEl.innerHTML = `
+                <div class="card">
+                    <div class="badge">Teil 3 • Finale Schutz-Lizenz</div>
+                    <h2 class="question-text" style="margin-bottom:14px;">
+                        Wie viele Punkte auf einer Skala von 1 bis 10 steigt durch diesen Protektor ab sofort dein offizieller Pisten-Style-Faktor?
+                    </h2>
+
+                    <div class="slider-container">
+                        <div class="slider-value-display" id="slider-val">${state.styleFactor} <span>/ 10 Punkte</span></div>
+                        <input type="range" min="1" max="10" value="${state.styleFactor}" oninput="updateSlider(this.value)">
+                    </div>
+
+                    <p style="font-weight:700; font-size:0.98rem; margin-bottom:10px;">
+                        Das Kleingedruckte: Wähle mindestens zwei offizielle Gegenleistungen für die Lizenz-Freischaltung:
+                    </p>
+
+                    <div class="checkbox-group">
+                        ${checkboxesHtml}
+                    </div>
+
+                    <input
+                        type="text"
+                        class="custom-clause-input"
+                        id="custom-clause"
+                        placeholder="Optional: Eigene Zusatz-Klausel eintragen..."
+                        value="${escapeHtml(state.customClause)}"
+                        oninput="state.customClause = this.value"
+                    >
+
+                    <div class="validation-msg" id="validation-msg">
+                        Bitte wähle mindestens zwei Gegenleistungen aus, damit der Vertrag gültig ist! 😉
+                    </div>
+
+                    <button class="btn-primary" onclick="finishQuiz()">
+                        Prüfung abschließen & Urkunde ausstellen 🏆
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateSlider(val) {
+            state.styleFactor = parseInt(val, 10);
+            document.getElementById("slider-val").innerHTML = `${state.styleFactor} <span>/ 10 Punkte</span>`;
+        }
+
+        function toggleClause(idx, checkbox) {
+            const label = document.getElementById(`clause-label-${idx}`);
+            if (checkbox.checked) {
+                if (!state.selectedClauses.includes(idx)) {
+                    state.selectedClauses.push(idx);
+                }
+                label.classList.add("checked");
+            } else {
+                state.selectedClauses = state.selectedClauses.filter(i => i !== idx);
+                label.classList.remove("checked");
+            }
+            document.getElementById("validation-msg").style.display = "none";
+        }
+
+        function finishQuiz() {
+            const customTrimmed = state.customClause.trim();
+            const totalClauses = state.selectedClauses.length + (customTrimmed ? 1 : 0);
+
+            if (totalClauses < 2) {
+                document.getElementById("validation-msg").style.display = "block";
+                return;
+            }
+
+            state.screen = "certificate";
+            render();
+            launchConfetti();
+        }
+
+        /* --- CERTIFICATE SCREEN --- */
+        function renderCertificate() {
+            const activeClauses = state.selectedClauses
+                .sort((a, b) => a - b)
+                .map(idx => QUIZ_DATA.clauses[idx]);
+
+            if (state.customClause.trim()) {
+                activeClauses.push(escapeHtml(state.customClause.trim()));
+            }
+
+            const clausesListHtml = activeClauses.map(c => `<li>${c}</li>`).join("");
+
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString("de-DE", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+
+            contentEl.innerHTML = `
+                <div class="certificate-paper">
+                    <div class="cert-emblem">🏔️🛡️🏂</div>
+                    <div class="cert-header">Adventskalender • Türchen-Freigabe</div>
+                    <h1 class="cert-title" style="-webkit-text-fill-color:#0f172a; background:none;">
+                        OFFIZIELLE PISTEN- &amp; RÜCKENPROTEKTOR-LIZENZ
+                    </h1>
+
+                    <div class="cert-recipient-label">Hiermit wird feierlich bestätigt, dass</div>
+                    <div class="cert-recipient">Klara</div>
+
+                    <div class="cert-status-pill">★ MIT BRAVOUR BESTANDEN ★</div>
+
+                    <div class="cert-stats">
+                        <div class="cert-stat-box">
+                            <div class="cert-stat-label">Prüfungsergebnis</div>
+                            <div class="cert-stat-val">${state.score} / ${state.maxScore} Punkte</div>
+                        </div>
+                        <div class="cert-stat-box">
+                            <div class="cert-stat-label">Pisten-Style-Faktor</div>
+                            <div class="cert-stat-val">${state.styleFactor} / 10 Punkte</div>
+                        </div>
+                    </div>
+
+                    <div class="cert-clauses">
+                        <div class="cert-clauses-title">Festgeschriebene Vertragsklauseln:</div>
+                        <ul>
+                            ${clausesListHtml}
+                        </ul>
+                    </div>
+
+                    <div class="cert-footer">
+                        <div>
+                            <strong>Ausstellungsdatum:</strong><br>
+                            ${formattedDate}
+                        </div>
+                        <div class="cert-signature">
+                            <div class="cert-sig-line">Prüfungskommission Louis</div>
+                            <span>Offiziell beglaubigt &amp; gültig für alle Pisten &amp; Japan-Powder</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="no-print">
+                    <button class="btn-primary" onclick="window.print()">
+                        Urkunde drucken / als PDF speichern 📄
+                    </button>
+                    <button class="btn-secondary" onclick="resetQuiz()">
+                        Quiz noch einmal spielen ↻
+                    </button>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           6. NAVIGATION & UTILITY FUNCTIONS
+           ========================================================================== */
+        function startQuiz() {
+            state.screen = "part1";
+            state.questionIndex = 0;
+            state.score = 0;
+            state.answered = false;
+            render();
+        }
+
+        function resetQuiz() {
+            state.screen = "intro";
+            state.questionIndex = 0;
+            state.score = 0;
+            state.answered = false;
+            state.styleFactor = 10;
+            state.selectedClauses = [0, 1];
+            state.customClause = "";
+            render();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* ==========================================================================
+           7. CELEBRATION CONFETTI ANIMATION (CANVAS)
+           ========================================================================== */
+        function launchConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#f59e0b", "#fde68a", "#10b981", "#38bdf8", "#ffffff", "#fb7185"];
+            const particles = [];
+
+            for (let i = 0; i < 130; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 9 + 5,
+                    h: Math.random() * 5 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 6 - 3
+                });
+            }
+
+            let frame = 0;
+            const maxFrames = 240;
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                frame++;
+
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = frame > maxFrames - 50 ? Math.max(0, (maxFrames - frame) / 50) : 1;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (frame < maxFrames) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            animateConfetti();
+        }
+
+        window.addEventListener("resize", () => {
+            const canvas = document.getElementById("confetti-canvas");
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        /* ==========================================================================
+           8. INITIALIZATION ON WINDOW LOAD
+           ========================================================================== */
+        window.onload = function () {
+            initSnowflakes();
+            render();
+        };
+    </script>
+</body>
+</html>
